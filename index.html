@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTT Edukačný Systém - JLF UK</title>
+    <style>
+        :root { --primary: #1a508b; --secondary: #2eb8b8; --accent: #d32f2f; --bg: #f0f4f8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 10px; margin: 0; }
+        #app-container { width: 100%; max-width: 750px; height: 95vh; background: white; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow: hidden; }
+        #header { background: var(--primary); color: white; padding: 20px; text-align: center; border-bottom: 4px solid var(--secondary); }
+        #header h1 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; }
+        #header p { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.9; }
+        #messages { flex: 1; padding: 20px; overflow-y: auto; background: #ffffff; display: flex; flex-direction: column; gap: 15px; }
+        .msg { padding: 16px; border-radius: 15px; font-size: 14px; line-height: 1.6; max-width: 88%; animation: fadeIn 0.3s ease; border: 1px solid #eee; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .bot { background: #f8f9fa; color: #222; align-self: flex-start; border-left: 6px solid var(--secondary); }
+        .user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .section-box { margin-top: 10px; background: #f1f3f5; padding: 10px; border-radius: 10px; }
+        .section-title { font-size: 11px; font-weight: bold; color: var(--primary); margin-bottom: 8px; text-transform: uppercase; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .opt-btn { background: white; border: 1px solid #ddd; color: #333; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; transition: 0.2s; text-align: left; }
+        .opt-btn:hover { border-color: var(--secondary); color: var(--secondary); background: #fdfdfd; }
+        .input-area { padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; background: #fff; }
+        input { flex: 1; padding: 14px; border-radius: 30px; border: 2px solid #edf2f7; outline: none; }
+        #send-btn { background: var(--primary); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        .disclaimer { font-size: 10px; color: #888; text-align: center; padding: 10px; background: #f8f9fa; }
+        b { color: var(--primary); }
+        .alert { color: var(--accent); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="header">
+        <h1>🩺 Ošetrovateľská starostlivosť o MTT</h1>
+        <p>Jesseniove lekárska fakulta v Martine | B. Mikušiaková</p>
+    </div>
+    
+    <div id="messages">
+        <div class="msg bot">
+            Dobrý deň. Som váš digitálny asistent pre oblasť ošetrovateľskej starostlivosti o Montgomeryho T-tubus (MTT).
+            <br><br>
+            <b>Vyberte si kapitolu z bakalárskej práce:</b>
+            
+            <div class="section-box">
+                <div class="section-title">Teória a Diagnostika</div>
+                <div class="btn-grid">
+                    <button class="opt-btn" onclick="ask('Anatómia a stenóza')">📖 Anatómia a Stenóza</button>
+                    <button class="opt-btn" onclick="ask('Charakteristika MTT')">❓ Čo je to MTT?</button>
+                    <button class="opt-btn" onclick="ask('Indikácie a Implantácia')">🛠️ Indikácie a Zavedenie</button>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="section-title">Ošetrovateľské postupy</div>
+                <div class="btn-grid">
+                    <button class="opt-btn" onclick="ask('Detailné odsávanie')">☁️ Odsávanie hlienov</button>
+                    <button class="opt-btn" onclick="ask('Preväz a dezinfekcia')">🧼 Preväz a Dezinfekcia</button>
+                    <button class="opt-btn" onclick="ask('Zvlhčovanie')">💧 Zvlhčovanie vzduchu</button>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <div class="section-title">Klinický manažment</div>
+                <div class="btn-grid">
+                    <button class="opt-btn" onclick="ask('Fázy starostlivosti')">⏳ Fázy (Pred/Intra/Po)</button>
+                    <button class="opt-btn" onclick="ask('Komplikácie')">⚠️ Komplikácie</button>
+                    <button class="opt-btn" onclick="ask('Dekanylácia')">🏥 Dekanylácia</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Napíšte otázku (napr. ako hlboko odsávať?)...">
+        <button id="send-btn" onclick="handleInput()">➔</button>
+    </div>
+
+    <div class="disclaimer">
+        ⚠️ Edukačná pomôcka • Nenahrádza lekársku pomoc • JLF UK 2026
+    </div>
+</div>
+
+<script>
+    const messagesDiv = document.getElementById('messages');
+    const inputField = document.getElementById('userInput');
+
+    const responses = {
+        "anatómia a stenóza": "<b>Anatómia a stenóza:</b><br>• <b>Patológia:</b> Laryngotracheálna stenóza je zúženie dýchacích ciest, často vznikajúce po dlhodobej intubácii následkom tlaku manžety na sliznicu trachey.<br>• <b>Anatómia:</b> MTT je umiestnený tak, aby horné rameno zabezpečilo priechodnosť subglotického priestoru a dolné rameno stabilitu trachey.",
+        
+        "charakteristika mtt": "<b>Čo je to MTT?</b><br>Je to silikónová protéza v tvare písmena T. <br>• <b>Vlastnosti:</b> Silikón je biokompatibilný, mäkký a minimalizuje tvorbu granulačného tkaniva. <br>• <b>Konštrukcia:</b> Skladá sa z intratracheálnej časti (horné a dolné rameno) a extratracheálnej časti (vonkajšie rameno vyúsťujúce na krku).",
+        
+        "detailné odsávanie": "<b>Detailný postup odsávania:</b><br>• <b>Hĺbka:</b> Katéter zavádzajte len po dĺžku vonkajšieho ramena (cca 10-15 cm). <b>Nikdy nezavádzajte hlboko do trachey silou!</b><br>• <b>Technika:</b> Katéter zavádzajte bez podtlaku. Odsávajte prerušovane krúživým pohybom len počas vyťahovania (max. 10-15 sekúnd).<br>• <b>Zvlhčenie:</b> Pred odsávaním je vhodné inhalovať NaCl 0,9% pre rozriedenie sekrétu.",
+        
+        "preväz a dezinfekcia": "<b>Preväz a hygiena stómie:</b><br>• <b>Čistenie:</b> Okolie stómie čistite minimálne 2x denne sterilným fyziologickým roztokom.<br>• <b>Dezinfekcia:</b> Používajte nealkoholovú dezinfekciu (napr. <b>Octenisept</b>). Vyhnite sa dráždivým látkam, ktoré by mohli poškodiť sliznicu.<br>• <b>Krytie:</b> Používajte sterilné gázové štvorce s nástrihom v tvare 'Y'. Koža musí byť pod kanylou vždy suchá!",
+        
+        "zvlhčovanie": "<b>Zvlhčovanie vzduchu:</b><br>• <b>Nebulizácia:</b> Pravidelné inhalovanie NaCl 0,9% (3-4x denne) pomocou nebulizátora.<br>• <b>Umelý nos:</b> Používanie HME filtrov na vonkajšom ramene kanyly (ak je to indikované).<br>• <b>Pitný režim:</b> Dostatočná hydratácia pacienta je kľúčová pre prevenciu vzniku <b>hlienových zátok (krúst)</b>.",
+        
+        "fázy starostlivosti": "<b>Ošetrovateľská starostlivosť:</b><br>• <b>Predoperačná:</b> Príprava pacienta, edukácia o komunikácii po zákroku, psychická podpora.<br>• <b>Intraoperačná:</b> Asistencia pri rigidnej bronchofibroskopii, príprava sady MTT a zavádzačov.<br>• <b>Pooperačná:</b> Sledovanie dýchania, včasná detekcia podkožného emfyzému, starostlivosť o priechodnosť tubusu.",
+        
+        "komplikácie": "<b>Možné komplikácie:</b><br>1. <b>Hlienová zátka (krusta):</b> Upchatie tubusu suchým hlienom – vyžaduje urgentné zvlhčenie a odsatie.<br>2. <b>Granulácie:</b> Tvorba 'divého mäsa' v okolí stómie (rieši sa chirurgicky alebo dusičnanom strieborným).<br>3. <b>Infekcia:</b> Prejavuje sa zápachom, zmenou farby sekrétu a horúčkou.",
+        
+        "dekanylácia": "<b>Dekanylácia:</b><br>Proces odstránenia MTT nastáva po úspešnom zahojení stenózy (individuálne, cca po mesiacoch). Vykonáva sa v nemocničnom prostredí pod endoskopickou kontrolou. Po vybratí sa sleduje spontánne uzatváranie stómie.",
+        
+        "indikácie a implantácia": "<b>Indikácie a zavedenie:</b><br>• <b>Indikácie:</b> Stenózy priedušnice, tracheomalácia, stavy po resekcii trachey.<br>• <b>Zákrok:</b> Implantácia prebieha v celkovej anestézii cez tracheostomický otvor. Poloha sa fixuje umiestnením ramien do lúmenu trachey.",
+        
+        "varovné signály": "<b class='alert'>🚨 KRÍZOVÉ STAVY:</b><br>• Teplota nad 38,5 °C.<br>• Vykašliavanie jasne červenej krvi.<br>• Náhla dušnosť, ktorú nie je možné odstrániť odsatím.<br>• Podozrenie na vycestovanie (posun) tubusu."
+    };
+
+    function addMsg(text, type) {
+        const d = document.createElement('div');
+        d.className = 'msg ' + type;
+        d.innerHTML = text;
+        messagesDiv.appendChild(d);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function ask(q) {
+        addMsg(q, 'user');
+        processResponse(q.toLowerCase());
+    }
+
+    function handleInput() {
+        const val = inputField.value.trim();
+        if(val) {
+            addMsg(val, 'user');
+            processResponse(val.toLowerCase());
+            inputField.value = '';
+        }
+    }
+
+    function processResponse(t) {
+        setTimeout(() => {
+            let r = "Informáciu o tomto detaile nemám. Skúste vybrať jednu z kategórií vyššie.";
+            
+            if(t.includes("anatóm") || t.includes("stenóz")) r = responses["anatómia a stenóza"];
+            else if(t.includes("čo je") || t.includes("mtt")) r = responses["charakteristika mtt"];
+            else if(t.includes("odsáv")) r = responses["detailné odsávanie"];
+            else if(t.includes("dezinfek") || t.includes("preväz") || t.includes("hygien")) r = responses["preväz a dezinfekcia"];
+            else if(t.includes("zvlhč")) r = responses["zvlhčovanie"];
+            else if(t.includes("fáz") || t.includes("operác")) r = responses["fázy starostlivosti"];
+            else if(t.includes("komplik")) r = responses["komplikácie"];
+            else if(t.includes("dekanyl")) r = responses["dekanylácia"];
+            else if(t.includes("indik") || t.includes("implanta") || t.includes("zaveden")) r = responses["indikácie a implantácia"];
+            else if(t.includes("signál") || t.includes("horúč") || t.includes("krv")) r = responses["varovné signály"];
+
+            addMsg(r, 'bot');
+        }, 500);
+    }
+
+    inputField.addEventListener("keypress", (e) => { if(e.key === "Enter") handleInput(); });
+</script>
+
+</body>
+</html>
